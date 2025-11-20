@@ -27,7 +27,8 @@ def count_specific_word(str, word):
     words = re.findall(r'\b' + re.escape(word) + r'\b', str, flags=re.IGNORECASE)
     if len(words) == 0:
         return 0
-    return len(words)
+    else:
+        return len(words)
 
 def identify_most_common_word(str):
     """Identifies the most common word in the given text."""
@@ -56,21 +57,43 @@ def calculate_average_word_length(str):
 def count_paragraphs(str):
     """Counts the number of paragraphs in the given text."""
     paragraphs = re.split(r'\n\s*\n', str.strip())
-    stripped_paragraphs = len([p for p in paragraphs if p.strip()])
-    if stripped_paragraphs == 0:
-        return 1
-    return stripped_paragraphs
-
-def count_sentences(str):
-    """Counts the number of sentences in the given text."""
-    # Split on sentence-ending punctuation followed by space and capital letter or quote
-    sentences = re.split(r'[.!?](?=\s+[A-Z"\'])', str)
-    count = len([s for s in sentences if s.strip()])
     
-    # Add 1 if text ends with sentence-ending punctuation (for the final sentence)
-    if str.rstrip() and str.rstrip()[-1] in '.!?':
-        count += 1
+    count = 0
+    for p in paragraphs:
+        if p.strip():
+            count += 1
     
     if count == 0:
         return 1
     return count
+
+def count_sentences(str):
+    """Counts the number of sentences in the given text."""
+    if not str.strip():
+        return 1
+    
+    # Split on sentence-ending punctuation
+    sentences = re.split(r'[.!?]+', str)
+    # Filter out empty strings and count
+    count = len([s for s in sentences if s.strip()])
+    
+    return count if count > 0 else 1
+
+if __name__ == "__main__":
+    # Main program execution
+    content = read_text_file("News Article for Python Assessment.txt")
+
+    if content:
+        # Store results in a list and print using a for loop
+        results = [
+            count_specific_word(content, "ACME"),
+            identify_most_common_word(content),
+            calculate_average_word_length(content),
+            count_paragraphs(content),
+            count_sentences(content)
+        ]
+        
+        for result in results:
+            print(result)
+    else:
+        print("No content to analyze.")
